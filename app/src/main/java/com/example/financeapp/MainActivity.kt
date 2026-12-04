@@ -4,34 +4,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.financeapp.legacy.FinanceAppScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            FinanceAppTheme {
-                FinanceNavigation()
-            }
+            FinanceApp((application as FinanceApplication).transactions)
         }
-    }
-}
-
-@Composable
-@Suppress("FunctionNaming")
-private fun FinanceAppTheme(content: @Composable () -> Unit) {
-    MaterialTheme(content = content)
-}
-
-@Preview(showBackground = true)
-@Composable
-@Suppress("FunctionNaming", "UnusedPrivateFunction")
-private fun FinanceAppScreenPreview() {
-    FinanceAppTheme {
-        FinanceAppScreen()
     }
 }
