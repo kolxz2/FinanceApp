@@ -1,4 +1,10 @@
 <resources>
+    <string name="async_title">Практика 11 — корутины</string>
+    <string name="async_open_legacy">Открыть экран операций</string>
+    <string name="async_load">Загрузить операции</string>
+    <string name="async_retry">Повторить</string>
+    <string name="async_simulate_error">Имитировать ошибку</string>
+    <string name="async_error">Не удалось загрузить операции. Попробуйте ещё раз.</string>
     <string name="app_name">FinanceApp</string>
     <string name="balance_summary">Баланс: %1$d ₽\nОпераций: %2$d</string>
     <string name="add_income_button">Добавить доход 500 ₽</string>

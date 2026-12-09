@@ -29,7 +29,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.financeapp.coroutines.AsyncTransactionsScreen
+import com.example.financeapp.coroutines.AsyncTransactionsViewModel
 
+private const val ASYNC_TRANSACTIONS_ROUTE = "async-transactions"
 private const val TRANSACTIONS_ROUTE = "transactions"
 private const val SETTINGS_ROUTE = "settings"
 
@@ -37,18 +40,25 @@ private const val SETTINGS_ROUTE = "settings"
 @Suppress("FunctionNaming")
 internal fun FinanceNavigation() {
     val navController = rememberNavController()
-    val transactionViewModel: TransactionViewModel = viewModel()
     var showBalance by rememberSaveable { mutableStateOf(true) }
 
-    NavHost(navController = navController, startDestination = TRANSACTIONS_ROUTE) {
+    NavHost(navController = navController, startDestination = ASYNC_TRANSACTIONS_ROUTE) {
+        composable(ASYNC_TRANSACTIONS_ROUTE) {
+            val asyncViewModel: AsyncTransactionsViewModel = viewModel()
+            AsyncTransactionsScreen(
+                viewModel = asyncViewModel,
+                onOpenLegacy = {
+                    navController.navigate(TRANSACTIONS_ROUTE) { launchSingleTop = true }
+                },
+            )
+        }
         composable(TRANSACTIONS_ROUTE) {
+            val transactionViewModel: TransactionViewModel = viewModel()
             TransactionScreen(
                 viewModel = transactionViewModel,
                 showBalance = showBalance,
                 onOpenSettings = {
-                    navController.navigate(SETTINGS_ROUTE) {
-                        launchSingleTop = true
-                    }
+                    navController.navigate(SETTINGS_ROUTE) { launchSingleTop = true }
                 },
             )
         }
@@ -67,35 +77,23 @@ internal fun FinanceNavigation() {
 private fun SettingsScreen(showBalance: Boolean, onShowBalanceChange: (Boolean) -> Unit, onBack: () -> Unit) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
-            modifier = Modifier
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(settingsScreenPadding),
+            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(settingsScreenPadding),
             verticalArrangement = Arrangement.spacedBy(settingsItemSpacing),
         ) {
-            Text(
-                text = stringResource(R.string.settings_title),
-                style = MaterialTheme.typography.headlineMedium,
-            )
+            Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium)
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(
-                        value = showBalance,
-                        role = Role.Switch,
-                        onValueChange = onShowBalanceChange,
-                    ),
+                modifier = Modifier.fillMaxWidth().toggleable(
+                    value = showBalance,
+                    role = Role.Switch,
+                    onValueChange = onShowBalanceChange,
+                ),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = stringResource(R.string.settings_show_balance),
-                    modifier = Modifier.weight(1f),
-                )
+                Text(stringResource(R.string.settings_show_balance), modifier = Modifier.weight(1f))
                 Switch(checked = showBalance, onCheckedChange = null)
             }
-            TextButton(onClick = onBack) {
-                Text(text = stringResource(R.string.settings_back))
-            }
+            TextButton(onClick = onBack) { Text(stringResource(R.string.settings_back)) }
         }
     }
 }
